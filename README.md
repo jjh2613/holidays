@@ -7,7 +7,7 @@
 서버·빌드 없이 [jsDelivr](https://www.jsdelivr.com/) CDN에서 바로 가져다 쓸 수 있습니다.
 
 - 📅 2004~2026년 데이터 수록 (`public/{year}.json`)
-- 🔄 공공데이터포털 특일정보 API로 자동 갱신 (매일, PR로 검토 후 반영)
+- 🔄 공공데이터포털 특일정보 API로 자동 갱신 (매주, PR로 검토 후 반영)
 - ✍️ 자동(`auto/`)·수동(`manual/`) 레이어 분리 — 수동 편집이 자동 조회에 덮이지 않음
 - 📦 런타임 의존성 0 — Node.js 22 내장 기능만 사용
 
@@ -99,7 +99,7 @@ Node.js 22 이상이 필요합니다. 외부 npm 의존성은 없습니다.
 # 1) API 키 준비 — 공공데이터포털 Decoding 키(날것)를 넣습니다. Encoding 키는 넣지 마세요.
 cp .env.example .env && $EDITOR .env   # DATA_GO_KR_KEY=...
 
-# 2) 특일정보 조회 → auto/ 갱신 (기본: 이번 달~다다음 달, 3개월 롤링)
+# 2) 특일정보 조회 → auto/ 갱신 (기본: 이번 달부터 15개월 롤링)
 node --env-file=.env scripts/fetch.mjs
 # 특정 연/월만: FETCH_YEAR=2027 FETCH_MONTH=1 node --env-file=.env scripts/fetch.mjs
 
@@ -117,7 +117,7 @@ npm test
 
 ## 자동화 (GitHub Actions)
 
-- **공휴일 자동 갱신** (`.github/workflows/update.yml`): 매일 KST 09시 → 조회 → build → 변경 시 PR 생성.
+- **공휴일 자동 갱신** (`.github/workflows/update.yml`): 매주 월요일 KST 09시 → 15개월치 조회 → build → 변경 시 PR 생성. 60일 무커밋 자동 비활성화를 피하려고 실행할 때마다 스스로를 다시 활성화합니다.
 - **공휴일 수동 백필** (`.github/workflows/backfill.yml`): Actions 탭에서 연/월을 지정해 수동 실행 → PR 생성.
 - **GitHub Pages 배포** (`.github/workflows/deploy-pages.yml`): `main`의 `public/**`가 바뀌면 `public/`을 Pages로 배포. 데이터 PR이 머지될 때마다 자동 갱신됩니다.
 

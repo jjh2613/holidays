@@ -1,11 +1,12 @@
 name: 공휴일 자동 갱신
 on:
   schedule:
-    - cron: "0 0 * * *" # UTC 0시 = KST 09시
+    - cron: "0 0 * * 1" # 매주 월요일 UTC 0시 = KST 09시
   workflow_dispatch:
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -14,7 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: 특일정보 조회 (3개월 롤링)
+      - name: 특일정보 조회 (15개월 롤링)
         run: node scripts/fetch.mjs
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
@@ -39,6 +40,12 @@ jobs:
           title: "chore: 공휴일 데이터 자동 갱신"
           commit-message: "chore: 공휴일 데이터 자동 갱신"
           body: |
-            공공데이터포털 특일정보 API 자동 조회 결과입니다(이번 달~다다음 달).
+            공공데이터포털 특일정보 API 자동 조회 결과입니다(이번 달부터 15개월).
             `auto/`(원본)와 병합 결과인 `public/` 변경을 확인 후 머지하세요.
           delete-branch: true
+      # 60일 동안 커밋이 없으면 GitHub 가 예약 실행을 끄므로, 실행할 때마다 다시 활성화해 타이머를 초기화한다.
+      - name: 예약 실행 유지
+        if: always()
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/update.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
