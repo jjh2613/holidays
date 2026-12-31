@@ -45,3 +45,23 @@ test("fetchOperation: API 에러코드면 throw", async () => {
   const fetchImpl = async () => mockRes({ response: { header: { resultCode: "30", resultMsg: "SERVICE_KEY_IS_NOT_REGISTERED_ERROR" } } });
   await assert.rejects(() => fetchOperation("getRestDeInfo", 2026, 1, "k", fetchImpl), /30/);
 });
+
+test("fetchOperation: 네트워크 오류는 재시도 후 성공", async () => {
+  let call = 0;
+  const fetchImpl = async () => {
+    if (++call < 3) throw new Error("fetch failed");
+    return mockRes({ response: { header: { resultCode: "00" }, body: { totalCount: 0, items: { item: "" } } } });
+  };
+  await fetchOperation("getRestDeInfo", 2027, 1, "k", fetchImpl, { retryDelayMs: 0 });
+  assert.equal(call, 3);
+});
+
+test("fetchOperation: 네트워크 오류가 계속되면 5번 시도 후 throw", async () => {
+  let call = 0;
+  const fetchImpl = async () => { call++; throw new Error("fetch failed"); };
+  await assert.rejects(
+    () => fetchOperation("getRestDeInfo", 2027, 1, "k", fetchImpl, { retryDelayMs: 0 }),
+    /네트워크 오류/,
+  );
+  assert.equal(call, 5);
+});

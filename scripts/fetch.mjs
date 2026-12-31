@@ -15,7 +15,7 @@ function targetMonths() {
     if (process.env.FETCH_MONTH) return [{ year, month: Number(process.env.FETCH_MONTH) }];
     return monthsOfYear(year);
   }
-  return rollingMonths(new Date(), 3);
+  return rollingMonths(new Date(), 15);
 }
 
 async function main() {
